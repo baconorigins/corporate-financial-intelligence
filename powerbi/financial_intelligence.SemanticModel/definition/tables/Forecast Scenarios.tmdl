@@ -1,0 +1,92 @@
+table 'Forecast Scenarios'
+	lineageTag: f6c10f28-ee6f-4231-8f92-e08534e52f9d
+
+	column Scenario
+		lineageTag: e09cf37b-a8a6-4506-a1fe-d54008c5f6d2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scenario]
+		sortByColumn: 'Sort Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Revenue Growth Adjustment'
+		lineageTag: 24d973b4-c435-4ec6-b3ee-a1b92832b774
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Revenue Growth Adjustment]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Operating Margin Adjustment'
+		lineageTag: eb780cc4-f3a2-44ee-896d-7dcc6c990284
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Operating Margin Adjustment]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Net Profit Margin Adjustment'
+		lineageTag: 139f64bd-c500-4a22-b374-8716ee545a60
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Net Profit Margin Adjustment]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Operating Cash Flow Margin Adjustment'
+		lineageTag: 3389ffe6-e64f-46bb-b7ec-ff9a0d3b7b73
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Operating Cash Flow Margin Adjustment]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'CapEx Intensity Adjustment'
+		lineageTag: 61165ff9-ed71-4442-99bf-b0a39a752c48
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [CapEx Intensity Adjustment]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sort Order'
+		formatString: 0
+		lineageTag: fdf5ca80-fd73-4717-8d1f-b9d210410f74
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Forecast Scenarios' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Scenario", STRING,
+				    "Revenue Growth Adjustment", DOUBLE,
+				    "Operating Margin Adjustment", DOUBLE,
+				    "Net Profit Margin Adjustment", DOUBLE,
+				    "Operating Cash Flow Margin Adjustment", DOUBLE,
+				    "CapEx Intensity Adjustment", DOUBLE,
+				    "Sort Order", INTEGER,
+				    {
+				        {"Downside", -0.03, -0.02, -0.02, -0.02, 0, 1},
+				        {"Base",      0.00,  0.00,  0.00,  0.00, 0, 2},
+				        {"Upside",    0.03,  0.02,  0.02,  0.02, 0, 3}
+				    }
+				)
+
+	annotation PBI_Id = a6d04875ce714bdbbd4c470cf0bb92f2
+

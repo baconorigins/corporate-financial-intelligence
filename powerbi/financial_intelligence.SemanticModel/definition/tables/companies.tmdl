@@ -1,0 +1,57 @@
+table companies
+	lineageTag: cd25bee8-c664-4bc4-9b9e-3211ebe8ebb3
+
+	column company
+		dataType: string
+		lineageTag: 028b46a9-128b-455d-9556-9a55b62189d9
+		summarizeBy: none
+		sourceColumn: company
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_name
+		dataType: string
+		lineageTag: d71b9f8f-e4d8-4fba-9990-8603bd004b7d
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticker
+		dataType: string
+		lineageTag: 63954d1c-3ed5-4d02-8261-945634bae7c3
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column industry
+		dataType: string
+		lineageTag: 901db0b4-e189-49c5-9926-5d86ad2b72f6
+		summarizeBy: none
+		sourceColumn: industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column cik
+		dataType: string
+		lineageTag: f67858c6-47c5-4769-8f95-6c4166a4a885
+		summarizeBy: none
+		sourceColumn: cik
+
+		annotation SummarizationSetBy = Automatic
+
+	partition companies = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "financial_intelligence", [ReturnSingleDatabase=true]),
+				    financial_intelligence_companies = Source{[Schema="financial_intelligence",Item="companies"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(financial_intelligence_companies,{"financial_intelligence.annual_financials"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

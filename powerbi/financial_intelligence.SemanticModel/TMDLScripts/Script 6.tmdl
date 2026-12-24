@@ -1,0 +1,52 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Base Revenue' =
+				VAR BaseYear =
+					SELECTEDVALUE('Backtest Base Years'[Base Year])
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]) &&
+						NOT ISBLANK(BaseYear),
+						CALCULATE(
+							[Total Revenue],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Backtest Revenue Growth' =
+				VAR BaseYear =
+					SELECTEDVALUE('Backtest Base Years'[Base Year])
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]) &&
+						NOT ISBLANK(BaseYear),
+						CALCULATE(
+							AVERAGE(financial_kpis[revenue_yoy_growth]),
+							REMOVEFILTERS(Years),
+							Years[Year] >= BaseYear - 2,
+							Years[Year] <= BaseYear
+						)
+					)
+			formatString: 0.00%
+
+		measure 'Backtest Actual Revenue' =
+				VAR BaseYear =
+					SELECTEDVALUE('Backtest Base Years'[Base Year])
+				VAR Period =
+					SELECTEDVALUE('Backtest Horizon'[Forecast Period])
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]) &&
+						NOT ISBLANK(BaseYear) &&
+						NOT ISBLANK(Period),
+						CALCULATE(
+							[Total Revenue],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear + Period
+						)
+					)
+			formatString: $#,##0.00

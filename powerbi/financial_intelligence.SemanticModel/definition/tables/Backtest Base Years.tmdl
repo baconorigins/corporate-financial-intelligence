@@ -1,0 +1,23 @@
+table 'Backtest Base Years'
+	lineageTag: e7d8c1ad-048f-43fe-b2af-ffcbffb09def
+
+	column 'Base Year'
+		formatString: 0
+		lineageTag: 52126d79-21de-406e-a428-d02c9d6fe5c9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Base Year]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Backtest Base Years' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    GENERATESERIES(2018, 2022, 1),
+				    "Base Year", [Value]
+				)
+
+	annotation PBI_Id = 1bb14b889922423b9a3d0f930a7e8356
+

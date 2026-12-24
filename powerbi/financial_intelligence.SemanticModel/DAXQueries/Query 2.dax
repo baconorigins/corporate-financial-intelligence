@@ -1,0 +1,19 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    companies[company],
+    Years[Year],
+
+    TREATAS({"target"}, companies[company]),
+    TREATAS({2015, 2016}, Years[Year]),
+
+    "Revenue", [Total Revenue],
+    "Operating Income", [Total Operating Income],
+    "Operating Margin", [Operating Margin],
+    "Revenue Growth", [Revenue YoY Growth],
+    "Net Income Growth", [Net Income YoY Growth],
+    "ROA", [Return on Assets],
+    "ROE", [Return on Equity],
+    "Peer Margin", [Peer Average Operating Margin],
+    "Industry Rank", [Industry Operating Margin Rank]
+)
+ORDER BY Years[Year]

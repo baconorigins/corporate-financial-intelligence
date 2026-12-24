@@ -1,0 +1,14 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Selected Forecast Base Year' =
+				SELECTEDVALUE('Forecast Base Years'[Base Year], 2025)
+			formatString: 0
+
+		measure 'Selected Forecast Scenario' =
+				SELECTEDVALUE('Forecast Scenarios'[Scenario], "Base")
+
+		measure 'Selected Forecast Period' =
+				SELECTEDVALUE('Forecast Horizon'[Forecast Period], 3)
+			formatString: 0

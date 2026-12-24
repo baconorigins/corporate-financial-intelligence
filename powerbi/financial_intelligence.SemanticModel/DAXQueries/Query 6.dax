@@ -1,0 +1,16 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Forecast Horizon'[Forecast Period],
+    TREATAS({"amd"}, companies[company]),
+    TREATAS({2025}, 'Forecast Base Years'[Base Year]),
+    TREATAS({"Base"}, 'Forecast Scenarios'[Scenario]),
+    "Year", [Forecast Year],
+    "Revenue", [Forecast Revenue],
+    "Operating Income", [Forecast Operating Income],
+    "Net Income", [Forecast Net Income],
+    "Operating Cash Flow", [Forecast Operating Cash Flow],
+    "CapEx", [Forecast Capital Expenditures],
+    "Free Cash Flow", [Forecast Free Cash Flow],
+    "FCF Margin", FORMAT([Forecast Free Cash Flow Margin], "0.00%")
+)
+ORDER BY 'Forecast Horizon'[Forecast Period]

@@ -1,0 +1,25 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Model APE' =
+				VAR Actual = [Backtest Actual Revenue]
+				VAR Forecast = [Backtest Forecast Revenue]
+				RETURN
+					IF(
+						NOT ISBLANK(Actual) &&
+						NOT ISBLANK(Forecast),
+						ABS(DIVIDE(Forecast - Actual, Actual))
+					)
+			formatString: 0.00%
+
+		measure 'Backtest Benchmark APE' =
+				VAR Actual = [Backtest Actual Revenue]
+				VAR Benchmark = [Backtest Benchmark Revenue]
+				RETURN
+					IF(
+						NOT ISBLANK(Actual) &&
+						NOT ISBLANK(Benchmark),
+						ABS(DIVIDE(Benchmark - Actual, Actual))
+					)
+			formatString: 0.00%

@@ -1,0 +1,124 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 165.33332824707031,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 162,
+            "y": 0
+          },
+          "nodeIndex": "companies",
+          "nodeLineageTag": "cd25bee8-c664-4bc4-9b9e-3211ebe8ebb3",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 432,
+            "y": 273
+          },
+          "nodeIndex": "financial_kpis",
+          "nodeLineageTag": "60ce7d8a-f214-4829-886e-f62b1990fef1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 734,
+            "y": 0
+          },
+          "nodeIndex": "Years",
+          "nodeLineageTag": "e932f813-b1bc-45d1-a3f3-fb3f1374f358",
+          "size": {
+            "height": 148,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 744.33333333333326,
+            "y": 464.83333333333337
+          },
+          "nodeIndex": "Forecast Scenarios",
+          "nodeLineageTag": "f6c10f28-ee6f-4231-8f92-e08534e52f9d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 988,
+            "y": 428.16666666666669
+          },
+          "nodeIndex": "Forecast Base Years",
+          "nodeLineageTag": "5c3dc713-892b-49aa-894f-c506e88f6d72",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1243.3333333333333,
+            "y": 438.16666666666663
+          },
+          "nodeIndex": "Forecast Horizon",
+          "nodeLineageTag": "08aea109-6800-4fad-8b92-7408811fb64e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1365.3333333333333,
+            "y": 232.41666666666669
+          },
+          "nodeIndex": "Backtest Base Years",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1487.3333333333333,
+            "y": 232.41666666666669
+          },
+          "nodeIndex": "Backtest Horizon",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 60,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

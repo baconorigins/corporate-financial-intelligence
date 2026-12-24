@@ -1,0 +1,44 @@
+EVALUATE
+UNION(
+    CALCULATETABLE(
+        ROW(
+            "Test", "Semiconductors 2025",
+            "Revenue", [Total Revenue],
+            "Operating Margin", [Operating Margin],
+            "Revenue Growth", [Revenue YoY Growth],
+            "Assets", [Total Assets],
+            "ROA", [Return on Assets],
+            "Peer Margin", [Peer Average Operating Margin]
+        ),
+        companies[industry] = "Semiconductors",
+        Years[Year] = 2025
+    ),
+
+    CALCULATETABLE(
+        ROW(
+            "Test", "AMD 2024-2025",
+            "Revenue", [Total Revenue],
+            "Operating Margin", [Operating Margin],
+            "Revenue Growth", [Revenue YoY Growth],
+            "Assets", [Total Assets],
+            "ROA", [Return on Assets],
+            "Peer Margin", [Peer Average Operating Margin]
+        ),
+        companies[company] = "amd",
+        Years[Year] IN {2024, 2025}
+    ),
+
+    CALCULATETABLE(
+        ROW(
+            "Test", "AMD 2026",
+            "Revenue", [Total Revenue],
+            "Operating Margin", [Operating Margin],
+            "Revenue Growth", [Revenue YoY Growth],
+            "Assets", [Total Assets],
+            "ROA", [Return on Assets],
+            "Peer Margin", [Peer Average Operating Margin]
+        ),
+        companies[company] = "amd",
+        Years[Year] = 2026
+    )
+)

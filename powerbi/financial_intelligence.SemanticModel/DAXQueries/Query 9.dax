@@ -1,0 +1,36 @@
+EVALUATE
+VAR ForecastValidation =
+    ADDCOLUMNS(
+        CROSSJOIN(
+            ALL(companies[company]),
+            ALL('Forecast Base Years'[Base Year]),
+            ALL('Forecast Scenarios'[Scenario]),
+            FILTER(
+                ALL('Forecast Horizon'[Forecast Period]),
+                'Forecast Horizon'[Forecast Period] > 0
+            )
+        ),
+        "TestRevenue", [Forecast Revenue],
+        "TestOperatingIncome", [Forecast Operating Income],
+        "TestNetIncome", [Forecast Net Income],
+        "TestOCF", [Forecast Operating Cash Flow],
+        "TestCapEx", [Forecast Capital Expenditures],
+        "TestFCF", [Forecast Free Cash Flow]
+    )
+RETURN
+    ROW(
+        "Expected Records", 720,
+        "Total Records", COUNTROWS(ForecastValidation),
+        "Valid Records",
+            COUNTROWS(
+                FILTER(
+                    ForecastValidation,
+                    NOT ISBLANK([TestRevenue]) &&
+                    NOT ISBLANK([TestOperatingIncome]) &&
+                    NOT ISBLANK([TestNetIncome]) &&
+                    NOT ISBLANK([TestOCF]) &&
+                    NOT ISBLANK([TestCapEx]) &&
+                    NOT ISBLANK([TestFCF])
+                )
+            )
+    )

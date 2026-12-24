@@ -1,0 +1,12 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Backtest Horizon'[Forecast Period],
+    TREATAS({"amd"}, companies[company]),
+    TREATAS({2022}, 'Backtest Base Years'[Base Year]),
+    "Forecast Revenue", [Backtest Forecast Revenue],
+    "Actual Revenue", [Backtest Actual Revenue],
+    "Benchmark Revenue", [Backtest Benchmark Revenue],
+    "Model APE", FORMAT([Backtest Model APE], "0.00%"),
+    "Benchmark APE", FORMAT([Backtest Benchmark APE], "0.00%")
+)
+ORDER BY 'Backtest Horizon'[Forecast Period]

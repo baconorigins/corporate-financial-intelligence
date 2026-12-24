@@ -1,0 +1,70 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Baseline Revenue Growth' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				RETURN
+					CALCULATE(
+						AVERAGE(financial_kpis[revenue_yoy_growth]),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+			formatString: 0.00%
+
+		measure 'Baseline Operating Margin' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				RETURN
+					CALCULATE(
+						AVERAGE(financial_kpis[operating_margin]),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+			formatString: 0.00%
+
+		measure 'Baseline Net Profit Margin' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				RETURN
+					CALCULATE(
+						AVERAGE(financial_kpis[net_profit_margin]),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+			formatString: 0.00%
+
+		measure 'Baseline Operating Cash Flow Margin' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				RETURN
+					CALCULATE(
+						AVERAGEX(
+							financial_kpis,
+							DIVIDE(
+								financial_kpis[operating_cash_flow],
+								financial_kpis[revenue]
+							)
+						),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+			formatString: 0.00%
+
+		measure 'Baseline CapEx Intensity' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				RETURN
+					CALCULATE(
+						AVERAGEX(
+							financial_kpis,
+							DIVIDE(
+								financial_kpis[capital_expenditures],
+								financial_kpis[revenue]
+							)
+						),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+			formatString: 0.00%

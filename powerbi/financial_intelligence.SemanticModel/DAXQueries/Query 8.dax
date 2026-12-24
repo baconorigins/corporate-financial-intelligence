@@ -1,0 +1,9 @@
+EVALUATE
+ROW(
+    "Total Cases", [Backtest Total Cases],
+    "Model MAPE", FORMAT([Overall Model MAPE], "0.00%"),
+    "Benchmark MAPE", FORMAT([Overall Benchmark MAPE], "0.00%"),
+    "Model Wins", [Backtest Model Wins],
+    "Win Rate", FORMAT([Backtest Model Win Rate], "0.00%"),
+    "MAPE Improvement (pp)", FORMAT([Backtest MAPE Improvement], "0.00")
+)

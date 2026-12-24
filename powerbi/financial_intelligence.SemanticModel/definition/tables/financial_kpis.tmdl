@@ -1,0 +1,1196 @@
+table financial_kpis
+	lineageTag: 60ce7d8a-f214-4829-886e-f62b1990fef1
+
+	measure 'Total Revenue' = SUM(financial_kpis[revenue])
+		formatString: $#,##0.00
+		lineageTag: 278f6bcc-a6a7-4477-bb2b-5bbb16b22abd
+
+	measure 'Total Operating Income' = SUM(financial_kpis[operating_income])
+		formatString: $#,##0.00
+		lineageTag: 59e39a5a-d7b6-4fca-b20a-c81b77361456
+
+	measure 'Total Net Income' = SUM(financial_kpis[net_income])
+		formatString: $#,##0.00
+		lineageTag: 35355d0f-472f-48b0-8ca4-4f0b0e045006
+
+	measure 'Total Operating Cash Flow' = SUM(financial_kpis[operating_cash_flow])
+		formatString: $#,##0.00
+		lineageTag: da78695a-0a0b-48ee-930b-971a95951d69
+
+	measure 'Total Capital Expenditures' = SUM(financial_kpis[capital_expenditures])
+		formatString: $#,##0.00
+		lineageTag: ec434091-4ad6-47fb-a46e-1c23e241464c
+
+	measure 'Total Free Cash Flow' = [Total Operating Cash Flow] - [Total Capital Expenditures]
+		formatString: $#,##0.00
+		lineageTag: 95e7a5fb-8b08-4a6f-b142-6df9da0a3283
+
+	measure 'Operating Margin' = DIVIDE([Total Operating Income], CALCULATE([Total Revenue], KEEPFILTERS(NOT ISBLANK(financial_kpis[operating_income]))))
+		formatString: 0.00%
+		lineageTag: 723e4ec9-9661-42f2-afa1-df295d12ac81
+
+	measure 'Net Profit Margin' = DIVIDE([Total Net Income], [Total Revenue])
+		formatString: 0.00%
+		lineageTag: 77986d45-0868-4f5a-8d21-84ab48879cbe
+
+	measure 'Operating Cash Flow Margin' = DIVIDE([Total Operating Cash Flow], [Total Revenue])
+		formatString: 0.00%
+		lineageTag: 24b22466-f2f3-40e9-942a-fb4dbb481492
+
+	measure 'Free Cash Flow Margin' = DIVIDE([Total Free Cash Flow], [Total Revenue])
+		formatString: 0.00%
+		lineageTag: d214f131-1cf8-467b-9769-92edd6a4582f
+
+	measure 'CapEx Intensity' = DIVIDE([Total Capital Expenditures], [Total Revenue])
+		formatString: 0.00%
+		lineageTag: e816e11e-18a3-439f-9f3c-b8d10f5c9170
+
+	measure 'Prior Year Revenue' =
+			VAR CurrentYear = SELECTEDVALUE(Years[Year])
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentYear),
+			        CALCULATE(
+			            [Total Revenue],
+			            REMOVEFILTERS(Years),
+			            Years[Year] = CurrentYear - 1
+			        )
+			    )
+		formatString: $#,##0.00
+		lineageTag: a40401e3-bcb7-4b29-b7a4-6ad2d9eb9b5a
+
+	measure 'Prior Year Net Income' =
+			VAR CurrentYear = SELECTEDVALUE(Years[Year])
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentYear),
+			        CALCULATE(
+			            [Total Net Income],
+			            REMOVEFILTERS(Years),
+			            Years[Year] = CurrentYear - 1
+			        )
+			    )
+		formatString: $#,##0.00
+		lineageTag: ab1d0a9b-1a82-4974-816e-73c6ecf69e89
+
+	measure 'Revenue YoY Growth' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR PriorRevenue = [Prior Year Revenue]
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentRevenue) && PriorRevenue > 0,
+			        DIVIDE(CurrentRevenue - PriorRevenue, PriorRevenue)
+			    )
+		formatString: 0.00%
+		lineageTag: 179d05a7-0a00-4c7e-8f87-3b1d1000b680
+
+	measure 'Net Income YoY Growth' =
+			VAR CurrentIncome = [Total Net Income]
+			VAR PriorIncome = [Prior Year Net Income]
+			RETURN
+			    IF(
+			        NOT ISBLANK(CurrentIncome) && PriorIncome > 0,
+			        DIVIDE(CurrentIncome - PriorIncome, PriorIncome)
+			    )
+		formatString: 0.00%
+		lineageTag: 2d2c00a6-e2b8-4181-bd3d-d709dedecf8e
+
+	measure 'Total Assets' =
+			IF(
+			    HASONEVALUE(Years[Year]),
+			    SUM(financial_kpis[assets])
+			)
+		formatString: $#,##0.00
+		lineageTag: 099f6419-3b4a-4e08-b108-c61bc6b01f6a
+
+	measure 'Total Liabilities' =
+			IF(
+			    HASONEVALUE(Years[Year]),
+			    SUM(financial_kpis[liabilities])
+			)
+		formatString: $#,##0.00
+		lineageTag: 689c8c28-930b-459e-b983-fb4f58bc7555
+
+	measure 'Total Equity' =
+			IF(
+			    HASONEVALUE(Years[Year]),
+			    SUM(financial_kpis[equity])
+			)
+		formatString: $#,##0.00
+		lineageTag: fe67cc2f-f390-4a23-9ad2-ea60ed4b6761
+
+	measure 'Liabilities to Assets' = DIVIDE([Total Liabilities], [Total Assets])
+		formatString: 0.00%
+		lineageTag: 00135369-0e35-49ab-a1e8-598678e82092
+
+	measure 'Return on Assets' =
+			VAR EligibleRows =
+			    FILTER(
+			        financial_kpis,
+			        NOT ISBLANK(financial_kpis[return_on_assets])
+			    )
+			VAR AverageAssets =
+			    SUMX(
+			        EligibleRows,
+			        (financial_kpis[assets] + financial_kpis[previous_assets]) / 2
+			    )
+			VAR EligibleIncome =
+			    SUMX(EligibleRows, financial_kpis[net_income])
+			RETURN
+			    IF(
+			        HASONEVALUE(Years[Year]),
+			        DIVIDE(EligibleIncome, AverageAssets)
+			    )
+		formatString: 0.00%
+		lineageTag: 84cf7acb-238c-41aa-a27d-d72134c61a46
+
+	measure 'Return on Equity' =
+			VAR EligibleRows =
+			    FILTER(
+			        financial_kpis,
+			        NOT ISBLANK(financial_kpis[return_on_equity])
+			    )
+			VAR AverageEquity =
+			    SUMX(
+			        EligibleRows,
+			        (financial_kpis[equity] + financial_kpis[previous_equity]) / 2
+			    )
+			VAR EligibleIncome =
+			    SUMX(EligibleRows, financial_kpis[net_income])
+			RETURN
+			    IF(
+			        HASONEVALUE(Years[Year]),
+			        DIVIDE(EligibleIncome, AverageEquity)
+			    )
+		formatString: 0.00%
+		lineageTag: 890a154e-1062-4d46-8413-084d2213b7b2
+
+	measure 'Peer Average Operating Margin' =
+			VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+			RETURN
+			    IF(
+			        HASONEVALUE(Years[Year]) &&
+			        NOT ISBLANK(SelectedIndustry),
+			        CALCULATE(
+			            AVERAGE(financial_kpis[operating_margin]),
+			            REMOVEFILTERS(companies),
+			            companies[industry] = SelectedIndustry
+			        )
+			    )
+		formatString: 0.00%
+		lineageTag: 51a7fdff-b842-4e5a-852a-87c3047890c6
+
+	measure 'Peer Average FCF Margin' =
+			VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+			RETURN
+			    IF(
+			        HASONEVALUE(Years[Year]) &&
+			        NOT ISBLANK(SelectedIndustry),
+			        CALCULATE(
+			            AVERAGE(financial_kpis[free_cash_flow_margin]),
+			            REMOVEFILTERS(companies),
+			            companies[industry] = SelectedIndustry
+			        )
+			    )
+		formatString: 0.00%
+		lineageTag: 83ace334-c077-40d9-b593-094efb76ed2e
+
+	measure 'Operating Margin vs Peers (pp)' =
+			VAR CompanyMargin =
+			    AVERAGE(financial_kpis[operating_margin])
+			VAR PeerMargin = [Peer Average Operating Margin]
+			RETURN
+			    IF(
+			        HASONEVALUE(companies[company]) &&
+			        NOT ISBLANK(CompanyMargin) &&
+			        NOT ISBLANK(PeerMargin),
+			        (CompanyMargin - PeerMargin) * 100
+			    )
+		formatString: 0.00
+		lineageTag: 6d16543e-e486-4edc-a6b7-5ec59931df5b
+
+	measure 'FCF Margin vs Peers (pp)' =
+			VAR CompanyMargin =
+			    AVERAGE(financial_kpis[free_cash_flow_margin])
+			VAR PeerMargin = [Peer Average FCF Margin]
+			RETURN
+			    IF(
+			        HASONEVALUE(companies[company]) &&
+			        NOT ISBLANK(CompanyMargin) &&
+			        NOT ISBLANK(PeerMargin),
+			        (CompanyMargin - PeerMargin) * 100
+			    )
+		formatString: 0.00
+		lineageTag: cd3ae440-ad18-4128-8512-ff72260d4459
+
+	measure 'Industry Operating Margin Rank' =
+			VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+			VAR CompanyMargin =
+			    AVERAGE(financial_kpis[operating_margin])
+			VAR PeerRows =
+			    CALCULATETABLE(
+			        financial_kpis,
+			        REMOVEFILTERS(companies),
+			        companies[industry] = SelectedIndustry
+			    )
+			VAR EligiblePeers =
+			    FILTER(
+			        PeerRows,
+			        NOT ISBLANK(financial_kpis[operating_margin])
+			    )
+			RETURN
+			    IF(
+			        HASONEVALUE(companies[company]) &&
+			        HASONEVALUE(Years[Year]) &&
+			        NOT ISBLANK(CompanyMargin),
+			        RANKX(
+			            EligiblePeers,
+			            financial_kpis[operating_margin],
+			            CompanyMargin,
+			            DESC,
+			            DENSE
+			        )
+			    )
+		formatString: 0
+		lineageTag: 401f425f-2c44-4a1b-96a5-c45ca834dc32
+
+	measure 'Selected Forecast Base Year' = SELECTEDVALUE('Forecast Base Years'[Base Year], 2025)
+		formatString: 0
+		lineageTag: 8e303032-8864-4cdd-acd1-c03f238b0eb6
+
+	measure 'Selected Forecast Scenario' = SELECTEDVALUE('Forecast Scenarios'[Scenario], "Base")
+		lineageTag: e155b081-0249-4fbf-b625-06a0551eb092
+
+	measure 'Selected Forecast Period' = SELECTEDVALUE('Forecast Horizon'[Forecast Period], 3)
+		formatString: 0
+		lineageTag: d7a5ef82-9797-45be-867f-ab4b44fe6001
+
+	measure 'Baseline Revenue Growth' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			RETURN
+				CALCULATE(
+					AVERAGE(financial_kpis[revenue_yoy_growth]),
+					REMOVEFILTERS(Years),
+					Years[Year] >= BaseYear - 2,
+					Years[Year] <= BaseYear
+				)
+		formatString: 0.00%
+		lineageTag: 8c774e92-a879-4d8c-b55d-8c54b979c232
+
+	measure 'Baseline Operating Margin' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			RETURN
+				CALCULATE(
+					AVERAGE(financial_kpis[operating_margin]),
+					REMOVEFILTERS(Years),
+					Years[Year] >= BaseYear - 2,
+					Years[Year] <= BaseYear
+				)
+		formatString: 0.00%
+		lineageTag: 01055f3f-a16a-4a18-b707-3cc21b7e6b50
+
+	measure 'Baseline Net Profit Margin' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			RETURN
+				CALCULATE(
+					AVERAGE(financial_kpis[net_profit_margin]),
+					REMOVEFILTERS(Years),
+					Years[Year] >= BaseYear - 2,
+					Years[Year] <= BaseYear
+				)
+		formatString: 0.00%
+		lineageTag: 9395a304-1d3a-4868-8970-7968b118f373
+
+	measure 'Baseline Operating Cash Flow Margin' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			RETURN
+				CALCULATE(
+					AVERAGEX(
+						financial_kpis,
+						DIVIDE(
+							financial_kpis[operating_cash_flow],
+							financial_kpis[revenue]
+						)
+					),
+					REMOVEFILTERS(Years),
+					Years[Year] >= BaseYear - 2,
+					Years[Year] <= BaseYear
+				)
+		formatString: 0.00%
+		lineageTag: 72c6a880-a5ba-4349-8142-d2772fb198fe
+
+	measure 'Baseline CapEx Intensity' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			RETURN
+				CALCULATE(
+					AVERAGEX(
+						financial_kpis,
+						DIVIDE(
+							financial_kpis[capital_expenditures],
+							financial_kpis[revenue]
+						)
+					),
+					REMOVEFILTERS(Years),
+					Years[Year] >= BaseYear - 2,
+					Years[Year] <= BaseYear
+				)
+		formatString: 0.00%
+		lineageTag: 959a7144-9e85-4c02-8589-63a939d2cdc3
+
+	measure 'Forecast Revenue Growth' =
+			VAR Baseline = [Baseline Revenue Growth]
+			VAR Adjustment =
+				SELECTEDVALUE(
+					'Forecast Scenarios'[Revenue Growth Adjustment],
+					0
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Baseline),
+					Baseline + Adjustment
+				)
+		formatString: 0.00%
+		lineageTag: c059cf9f-78d4-46e5-b7ac-d712952dda49
+
+	measure 'Forecast Operating Margin' =
+			VAR Baseline = [Baseline Operating Margin]
+			VAR Adjustment =
+				SELECTEDVALUE(
+					'Forecast Scenarios'[Operating Margin Adjustment],
+					0
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Baseline),
+					Baseline + Adjustment
+				)
+		formatString: 0.00%
+		lineageTag: 4172deb2-b95d-4525-bfc8-95ad34b6d05b
+
+	measure 'Forecast Net Profit Margin' =
+			VAR Baseline = [Baseline Net Profit Margin]
+			VAR Adjustment =
+				SELECTEDVALUE(
+					'Forecast Scenarios'[Net Profit Margin Adjustment],
+					0
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Baseline),
+					Baseline + Adjustment
+				)
+		formatString: 0.00%
+		lineageTag: 9fbfaa59-69e1-4f61-ab54-3506f4f6e88e
+
+	measure 'Forecast Operating Cash Flow Margin' =
+			VAR Baseline = [Baseline Operating Cash Flow Margin]
+			VAR Adjustment =
+				SELECTEDVALUE(
+					'Forecast Scenarios'[Operating Cash Flow Margin Adjustment],
+					0
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Baseline),
+					Baseline + Adjustment
+				)
+		formatString: 0.00%
+		lineageTag: 8753c896-45a6-4f53-be40-9442eda33bb0
+
+	measure 'Forecast CapEx Intensity' =
+			VAR Baseline = [Baseline CapEx Intensity]
+			VAR Adjustment =
+				SELECTEDVALUE(
+					'Forecast Scenarios'[CapEx Intensity Adjustment],
+					0
+				)
+			RETURN
+				IF(
+					NOT ISBLANK(Baseline),
+					Baseline + Adjustment
+				)
+		formatString: 0.00%
+		lineageTag: 0f66ae8e-64ed-4993-86f9-148ea5663e87
+
+	measure 'Forecast Year' = [Selected Forecast Base Year] + [Selected Forecast Period]
+		formatString: 0
+		lineageTag: b071084f-69d9-4ed9-8653-a614b08597d0
+
+	measure 'Forecast Revenue' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			VAR Period = [Selected Forecast Period]
+			VAR Growth = [Forecast Revenue Growth]
+			VAR BaseRevenue =
+				CALCULATE(
+					[Total Revenue],
+					REMOVEFILTERS(Years),
+					Years[Year] = BaseYear
+				)
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]),
+					IF(
+						Period = 0,
+						BaseRevenue,
+						IF(
+							NOT ISBLANK(BaseRevenue) &&
+							NOT ISBLANK(Growth),
+							BaseRevenue * POWER(1 + Growth, Period)
+						)
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: fb0a264b-2e09-42fa-ab5e-4073ac878f6a
+
+	measure 'Forecast Operating Income' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			VAR Period = [Selected Forecast Period]
+			VAR Margin = [Forecast Operating Margin]
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]),
+					IF(
+						Period = 0,
+						CALCULATE(
+							[Total Operating Income],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear
+						),
+						IF(
+							NOT ISBLANK(Margin),
+							[Forecast Revenue] * Margin
+						)
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 43dc7a97-47f5-49aa-89e2-d2e9c5c8e2ff
+
+	measure 'Forecast Net Income' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			VAR Period = [Selected Forecast Period]
+			VAR Margin = [Forecast Net Profit Margin]
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]),
+					IF(
+						Period = 0,
+						CALCULATE(
+							[Total Net Income],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear
+						),
+						IF(
+							NOT ISBLANK(Margin),
+							[Forecast Revenue] * Margin
+						)
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 16c0fde9-1298-4dc4-90e1-14f135ea10c4
+
+	measure 'Forecast Operating Cash Flow' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			VAR Period = [Selected Forecast Period]
+			VAR Margin = [Forecast Operating Cash Flow Margin]
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]),
+					IF(
+						Period = 0,
+						CALCULATE(
+							[Total Operating Cash Flow],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear
+						),
+						IF(
+							NOT ISBLANK(Margin),
+							[Forecast Revenue] * Margin
+						)
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 3caf1c2a-171d-4870-b6a5-ffd168a58d81
+
+	measure 'Forecast Capital Expenditures' =
+			VAR BaseYear = [Selected Forecast Base Year]
+			VAR Period = [Selected Forecast Period]
+			VAR Intensity = [Forecast CapEx Intensity]
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]),
+					IF(
+						Period = 0,
+						CALCULATE(
+							[Total Capital Expenditures],
+							REMOVEFILTERS(Years),
+							Years[Year] = BaseYear
+						),
+						IF(
+							NOT ISBLANK(Intensity),
+							[Forecast Revenue] * Intensity
+						)
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 0f173390-b01c-4a79-ac3c-baef2bfc3e74
+
+	measure 'Forecast Free Cash Flow' =
+			VAR OCF = [Forecast Operating Cash Flow]
+			VAR CapEx = [Forecast Capital Expenditures]
+			RETURN
+				IF(
+					NOT ISBLANK(OCF) &&
+					NOT ISBLANK(CapEx),
+					OCF - CapEx
+				)
+		formatString: $#,##0.00
+		lineageTag: 01f00ce1-3709-4b6d-bd1b-13385799a461
+
+	measure 'Forecast Free Cash Flow Margin' =
+			DIVIDE(
+				[Forecast Free Cash Flow],
+				[Forecast Revenue]
+			)
+		formatString: 0.00%
+		lineageTag: aa6cabec-e563-4947-b8ac-84c93bc2fe07
+
+	measure 'Backtest Base Revenue' =
+			VAR BaseYear =
+				SELECTEDVALUE('Backtest Base Years'[Base Year])
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]) &&
+					NOT ISBLANK(BaseYear),
+					CALCULATE(
+						[Total Revenue],
+						REMOVEFILTERS(Years),
+						Years[Year] = BaseYear
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 2bf3bff7-cfd3-484c-84f4-0b3687ac1653
+
+	measure 'Backtest Revenue Growth' =
+			VAR BaseYear =
+				SELECTEDVALUE('Backtest Base Years'[Base Year])
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]) &&
+					NOT ISBLANK(BaseYear),
+					CALCULATE(
+						AVERAGE(financial_kpis[revenue_yoy_growth]),
+						REMOVEFILTERS(Years),
+						Years[Year] >= BaseYear - 2,
+						Years[Year] <= BaseYear
+					)
+				)
+		formatString: 0.00%
+		lineageTag: d0e02fac-7a59-40b1-a699-75197e4be6fb
+
+	measure 'Backtest Forecast Revenue' =
+			VAR BaseRevenue = [Backtest Base Revenue]
+			VAR Growth = [Backtest Revenue Growth]
+			VAR Period =
+				SELECTEDVALUE('Backtest Horizon'[Forecast Period])
+			RETURN
+				IF(
+					NOT ISBLANK(BaseRevenue) &&
+					NOT ISBLANK(Growth) &&
+					NOT ISBLANK(Period),
+					BaseRevenue * POWER(1 + Growth, Period)
+				)
+		formatString: $#,##0.00
+		lineageTag: 501bc67a-9463-4ce0-8e8d-ff191f156e40
+
+	measure 'Backtest Benchmark Revenue' = [Backtest Base Revenue]
+		formatString: $#,##0.00
+		lineageTag: ed8f3b43-3e74-486e-b5c3-580c330a72de
+
+	measure 'Backtest Actual Revenue' =
+			VAR BaseYear =
+				SELECTEDVALUE('Backtest Base Years'[Base Year])
+			VAR Period =
+				SELECTEDVALUE('Backtest Horizon'[Forecast Period])
+			RETURN
+				IF(
+					HASONEVALUE(companies[company]) &&
+					NOT ISBLANK(BaseYear) &&
+					NOT ISBLANK(Period),
+					CALCULATE(
+						[Total Revenue],
+						REMOVEFILTERS(Years),
+						Years[Year] = BaseYear + Period
+					)
+				)
+		formatString: $#,##0.00
+		lineageTag: 021683bd-5ae4-4f5a-acb4-a62025c910c7
+
+	measure 'Backtest Model APE' =
+			VAR Actual = [Backtest Actual Revenue]
+			VAR Forecast = [Backtest Forecast Revenue]
+			RETURN
+				IF(
+					NOT ISBLANK(Actual) &&
+					NOT ISBLANK(Forecast),
+					ABS(DIVIDE(Forecast - Actual, Actual))
+				)
+		formatString: 0.00%
+		lineageTag: 447ff60d-7aa3-4079-801f-442a7e093595
+
+	measure 'Backtest Benchmark APE' =
+			VAR Actual = [Backtest Actual Revenue]
+			VAR Benchmark = [Backtest Benchmark Revenue]
+			RETURN
+				IF(
+					NOT ISBLANK(Actual) &&
+					NOT ISBLANK(Benchmark),
+					ABS(DIVIDE(Benchmark - Actual, Actual))
+				)
+		formatString: 0.00%
+		lineageTag: 5cfdf08f-c78d-42ea-a086-c1219fd0273f
+
+	measure 'Backtest Model MAPE' =
+			AVERAGEX(
+				ALL('Backtest Horizon'),
+				[Backtest Model APE]
+			)
+		formatString: 0.00%
+		lineageTag: bef01d7f-b564-4e1f-8924-103f97d898b2
+
+	measure 'Backtest Benchmark MAPE' =
+			AVERAGEX(
+				ALL('Backtest Horizon'),
+				[Backtest Benchmark APE]
+			)
+		formatString: 0.00%
+		lineageTag: a1b8a645-1bb5-439e-b77a-7e5987326861
+
+	measure 'Backtest Total Cases' =
+			VAR BacktestResults =
+				ADDCOLUMNS(
+					CROSSJOIN(
+						VALUES(companies[company]),
+						ALL('Backtest Base Years')
+					),
+					"ModelError", [Backtest Model MAPE],
+					"BenchmarkError", [Backtest Benchmark MAPE]
+				)
+			RETURN
+				COUNTROWS(
+					FILTER(
+						BacktestResults,
+						NOT ISBLANK([ModelError]) &&
+						NOT ISBLANK([BenchmarkError])
+					)
+				)
+		formatString: 0
+		lineageTag: 61149d35-da10-457e-913b-ab083acb473c
+
+	measure 'Overall Model MAPE' =
+			VAR BacktestResults =
+				ADDCOLUMNS(
+					CROSSJOIN(
+						VALUES(companies[company]),
+						ALL('Backtest Base Years')
+					),
+					"ModelError", [Backtest Model MAPE],
+					"BenchmarkError", [Backtest Benchmark MAPE]
+				)
+			RETURN
+				AVERAGEX(
+					FILTER(
+						BacktestResults,
+						NOT ISBLANK([ModelError]) &&
+						NOT ISBLANK([BenchmarkError])
+					),
+					[ModelError]
+				)
+		formatString: 0.00%
+		lineageTag: 8057315e-b149-4911-a8b0-a5a70109a00e
+
+	measure 'Overall Benchmark MAPE' =
+			VAR BacktestResults =
+				ADDCOLUMNS(
+					CROSSJOIN(
+						VALUES(companies[company]),
+						ALL('Backtest Base Years')
+					),
+					"ModelError", [Backtest Model MAPE],
+					"BenchmarkError", [Backtest Benchmark MAPE]
+				)
+			RETURN
+				AVERAGEX(
+					FILTER(
+						BacktestResults,
+						NOT ISBLANK([ModelError]) &&
+						NOT ISBLANK([BenchmarkError])
+					),
+					[BenchmarkError]
+				)
+		formatString: 0.00%
+		lineageTag: b6d55a72-b68b-4358-8012-c798de400ce3
+
+	measure 'Backtest Model Wins' =
+			VAR BacktestResults =
+				ADDCOLUMNS(
+					CROSSJOIN(
+						VALUES(companies[company]),
+						ALL('Backtest Base Years')
+					),
+					"ModelError", [Backtest Model MAPE],
+					"BenchmarkError", [Backtest Benchmark MAPE]
+				)
+			RETURN
+				COUNTROWS(
+					FILTER(
+						BacktestResults,
+						NOT ISBLANK([ModelError]) &&
+						NOT ISBLANK([BenchmarkError]) &&
+						[ModelError] < [BenchmarkError]
+					)
+				) + 0
+		formatString: 0
+		lineageTag: 00588c2e-940a-49d3-b119-7ca011095267
+
+	measure 'Backtest Model Win Rate' =
+			DIVIDE(
+				[Backtest Model Wins],
+				[Backtest Total Cases]
+			)
+		formatString: 0.00%
+		lineageTag: feae53e9-6452-44da-b850-d963495f5eba
+
+	measure 'Backtest MAPE Improvement' =
+			VAR ModelMAPE = [Overall Model MAPE]
+			VAR BenchmarkMAPE = [Overall Benchmark MAPE]
+			RETURN
+				IF(
+					NOT ISBLANK(ModelMAPE) &&
+					NOT ISBLANK(BenchmarkMAPE),
+					(BenchmarkMAPE - ModelMAPE) * 100
+				)
+		formatString: 0.00
+		lineageTag: cdddb2ae-3e5b-47de-9dc0-5b9d5f41b6b7
+
+	measure 'Actual Revenue Through Base Year' =
+			VAR __AxisYear = SELECTEDVALUE(Years[Year])
+			VAR __BaseYear = [Selected Forecast Base Year]
+			RETURN
+			    IF(
+			        HASONEVALUE(companies[company]) &&
+			        NOT ISBLANK(__AxisYear) && __AxisYear <= __BaseYear,
+			        [Total Revenue]
+			    )
+		formatString: $#,##0
+		lineageTag: 32bf8fcb-36fd-4cd4-816d-c6f80823f3d9
+
+	measure 'Projected Revenue By Year' =
+			VAR __AxisYear = SELECTEDVALUE(Years[Year])
+			VAR __BaseYear = [Selected Forecast Base Year]
+			VAR __Offset = __AxisYear - __BaseYear
+			RETURN
+			    IF(
+			        NOT ISBLANK(__AxisYear) && __Offset >= 0 && __Offset <= 3,
+			        CALCULATE(
+			            [Forecast Revenue],
+			            REMOVEFILTERS('Forecast Horizon'),
+			            'Forecast Horizon'[Forecast Period] = __Offset
+			        )
+			    )
+		formatString: $#,##0
+		lineageTag: a214b2ab-c330-4b50-ac6c-28e2916343db
+
+	measure 'Downside Revenue By Year' =
+			CALCULATE(
+			    [Projected Revenue By Year],
+			    REMOVEFILTERS('Forecast Scenarios'),
+			    'Forecast Scenarios'[Scenario] = "Downside"
+			)
+		formatString: $#,##0
+		lineageTag: e06b7be8-8233-44a4-b257-c824f4988876
+
+	measure 'Base Revenue By Year' =
+			CALCULATE(
+			    [Projected Revenue By Year],
+			    REMOVEFILTERS('Forecast Scenarios'),
+			    'Forecast Scenarios'[Scenario] = "Base"
+			)
+		formatString: $#,##0
+		lineageTag: 88ea4761-5bb5-4990-a53e-ceb31dc240fc
+
+	measure 'Upside Revenue By Year' =
+			CALCULATE(
+			    [Projected Revenue By Year],
+			    REMOVEFILTERS('Forecast Scenarios'),
+			    'Forecast Scenarios'[Scenario] = "Upside"
+			)
+		formatString: $#,##0
+		lineageTag: e4b14152-caab-4732-8890-e0dfae868db8
+
+	column company
+		dataType: string
+		lineageTag: 5e5ca0b4-4922-4b3c-9b29-9473526f9444
+		summarizeBy: none
+		sourceColumn: company
+
+		annotation SummarizationSetBy = Automatic
+
+	column fiscal_year_end
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 55d187bc-b805-4653-9664-813aa25cc0b4
+		summarizeBy: none
+		sourceColumn: fiscal_year_end
+
+		variation Variation
+			isDefault
+			relationship: 1fa636c3-6575-408d-8e6b-797d6e0e57f6
+			defaultHierarchy: LocalDateTable_f99abbfa-6976-4857-a78d-e2fdc6c59b64.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_ended
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a66918b-9d6f-4e39-8d0d-664bcbfd2cca
+		summarizeBy: none
+		sourceColumn: year_ended
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		lineageTag: 76a4959f-4b4a-4d72-95d2-4b1da183b106
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column operating_income
+		dataType: double
+		lineageTag: 2de8e202-5d28-4ecf-83d8-ab6660ff1080
+		summarizeBy: sum
+		sourceColumn: operating_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_income
+		dataType: double
+		lineageTag: 3a667129-af8e-4d33-bb27-5e7746339611
+		summarizeBy: sum
+		sourceColumn: net_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column assets
+		dataType: double
+		lineageTag: 6b784b54-577c-41de-be4d-2fee11803f93
+		summarizeBy: sum
+		sourceColumn: assets
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column liabilities
+		dataType: double
+		lineageTag: e21b78b6-912e-41a6-9601-f1b60853fa3e
+		summarizeBy: sum
+		sourceColumn: liabilities
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column equity
+		dataType: double
+		lineageTag: 09846d5a-3a84-4a99-a9c5-f9b03bf41f21
+		summarizeBy: sum
+		sourceColumn: equity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column temporary_equity
+		dataType: double
+		lineageTag: 80cb5153-ad67-4312-b941-7c4102f98039
+		summarizeBy: sum
+		sourceColumn: temporary_equity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column operating_cash_flow
+		dataType: double
+		lineageTag: e902828d-d48c-4e5d-98b1-dabf349a3ba6
+		summarizeBy: sum
+		sourceColumn: operating_cash_flow
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column capital_expenditures
+		dataType: double
+		lineageTag: 0ee7a5f4-c83d-46de-9b4f-c4eec479a40f
+		summarizeBy: sum
+		sourceColumn: capital_expenditures
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column balance_sheet_filing
+		dataType: string
+		lineageTag: 8c7ab235-ee61-4325-a2b7-b5fdb9e7d447
+		summarizeBy: none
+		sourceColumn: balance_sheet_filing
+
+		annotation SummarizationSetBy = Automatic
+
+	column liabilities_derived
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8d555474-6602-4c3e-b97f-3c0e476a5eca
+		summarizeBy: none
+		sourceColumn: liabilities_derived
+
+		annotation SummarizationSetBy = Automatic
+
+	column liabilities_source
+		dataType: string
+		lineageTag: 4e93e8c4-1afc-423f-bfa5-6a9aa9ed44e1
+		summarizeBy: none
+		sourceColumn: liabilities_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column temporary_equity_source
+		dataType: string
+		lineageTag: eeb382fc-8324-4736-905d-21d1860a9e7a
+		summarizeBy: none
+		sourceColumn: temporary_equity_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column operating_margin
+		dataType: double
+		lineageTag: 0f55b1e9-ec27-49e6-ac9a-91c62184a642
+		summarizeBy: sum
+		sourceColumn: operating_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column free_cash_flow
+		dataType: double
+		lineageTag: bed54ef0-569c-4db0-b703-2c9255c99548
+		summarizeBy: sum
+		sourceColumn: free_cash_flow
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column company_name
+		dataType: string
+		lineageTag: 20316435-beaf-4d37-800a-2b246019fc23
+		summarizeBy: none
+		sourceColumn: company_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column ticker
+		dataType: string
+		lineageTag: a6818795-ac27-4928-8d6e-dc430a4c028b
+		summarizeBy: none
+		sourceColumn: ticker
+
+		annotation SummarizationSetBy = Automatic
+
+	column industry
+		dataType: string
+		lineageTag: ad6124d4-41d5-45ac-a1d8-46277c1ec930
+		summarizeBy: none
+		sourceColumn: industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column previous_year
+		dataType: int64
+		formatString: 0
+		lineageTag: b04a6d8a-5793-4217-bbb7-0fd328b8259a
+		summarizeBy: sum
+		sourceColumn: previous_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column previous_revenue
+		dataType: double
+		lineageTag: d4428175-26a3-4660-9e85-f526fe9785ed
+		summarizeBy: sum
+		sourceColumn: previous_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column previous_net_income
+		dataType: double
+		lineageTag: 4a9c7f9d-c145-4511-96f5-ff8268a26add
+		summarizeBy: sum
+		sourceColumn: previous_net_income
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column previous_assets
+		dataType: double
+		lineageTag: 858f62d9-70c7-434f-a0f6-344da21f2004
+		summarizeBy: sum
+		sourceColumn: previous_assets
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column previous_equity
+		dataType: double
+		lineageTag: 44ca6a86-20ef-47c2-aa17-8ab239a796b5
+		summarizeBy: sum
+		sourceColumn: previous_equity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_yoy_growth
+		dataType: double
+		lineageTag: 53eaf0fe-7207-4efe-b9ea-1d50f2de9739
+		summarizeBy: sum
+		sourceColumn: revenue_yoy_growth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_income_yoy_growth
+		dataType: double
+		lineageTag: 665952f2-a748-4d99-992c-c29d6aa41e7c
+		summarizeBy: sum
+		sourceColumn: net_income_yoy_growth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_profit_margin
+		dataType: double
+		lineageTag: 7de38d9a-0c68-40da-a5e2-123f31d870b1
+		summarizeBy: sum
+		sourceColumn: net_profit_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column liabilities_to_assets
+		dataType: double
+		lineageTag: 3f2275c2-a94f-4383-960d-a854ffd45dfe
+		summarizeBy: sum
+		sourceColumn: liabilities_to_assets
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_on_assets
+		dataType: double
+		lineageTag: 77e53bb6-238b-40d3-8d12-9f96afa2cd97
+		summarizeBy: sum
+		sourceColumn: return_on_assets
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column return_on_equity
+		dataType: double
+		lineageTag: f1ebd9e8-b0b5-4b15-8fe3-b0e37a8da281
+		summarizeBy: sum
+		sourceColumn: return_on_equity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column free_cash_flow_margin
+		dataType: double
+		lineageTag: de58632c-c810-415a-9c0d-a345be4f4122
+		summarizeBy: sum
+		sourceColumn: free_cash_flow_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column operating_cash_flow_margin
+		dataType: double
+		lineageTag: 7023b3cc-bb6f-47af-97a1-dfbbedd60fa5
+		summarizeBy: sum
+		sourceColumn: operating_cash_flow_margin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column capex_intensity
+		dataType: double
+		lineageTag: 1e647b05-0fcd-43de-b1ed-43ba43efb88d
+		summarizeBy: sum
+		sourceColumn: capex_intensity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition financial_kpis = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("127.0.0.1:3306", "financial_intelligence", [ReturnSingleDatabase=true]),
+				    financial_intelligence_financial_kpis = Source{[Schema="financial_intelligence",Item="financial_kpis"]}[Data],
+				    #"Convert Financial Percentages" = Table.TransformColumns(
+				    financial_intelligence_financial_kpis,
+				    {
+				        {"revenue_yoy_growth", each _ / 100, Percentage.Type},
+				        {"net_income_yoy_growth", each _ / 100, Percentage.Type},
+				        {"operating_margin", each _ / 100, Percentage.Type},
+				        {"net_profit_margin", each _ / 100, Percentage.Type},
+				        {"liabilities_to_assets", each _ / 100, Percentage.Type},
+				        {"return_on_assets", each _ / 100, Percentage.Type},
+				        {"return_on_equity", each _ / 100, Percentage.Type},
+				        {"free_cash_flow_margin", each _ / 100, Percentage.Type},
+				        {"operating_cash_flow_margin", each _ / 100, Percentage.Type},
+				        {"capex_intensity", each _ / 100, Percentage.Type}
+				    }
+				)
+				in
+				    #"Convert Financial Percentages"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

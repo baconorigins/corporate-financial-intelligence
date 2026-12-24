@@ -1,0 +1,17 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Model MAPE' =
+				AVERAGEX(
+					ALL('Backtest Horizon'),
+					[Backtest Model APE]
+				)
+			formatString: 0.00%
+
+		measure 'Backtest Benchmark MAPE' =
+				AVERAGEX(
+					ALL('Backtest Horizon'),
+					[Backtest Benchmark APE]
+				)
+			formatString: 0.00%

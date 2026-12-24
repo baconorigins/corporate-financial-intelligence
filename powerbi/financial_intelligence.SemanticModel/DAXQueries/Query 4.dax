@@ -1,0 +1,11 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    companies[company_name],
+    TREATAS({"amd"}, companies[company]),
+    TREATAS({2025}, 'Forecast Base Years'[Base Year]),
+    "Revenue Growth", FORMAT([Baseline Revenue Growth], "0.00%"),
+    "Operating Margin", FORMAT([Baseline Operating Margin], "0.00%"),
+    "Net Profit Margin", FORMAT([Baseline Net Profit Margin], "0.00%"),
+    "Operating Cash Flow Margin", FORMAT([Baseline Operating Cash Flow Margin], "0.00%"),
+    "CapEx Intensity", FORMAT([Baseline CapEx Intensity], "0.00%")
+)

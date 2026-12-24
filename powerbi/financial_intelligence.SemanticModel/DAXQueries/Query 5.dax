@@ -1,0 +1,13 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Forecast Scenarios'[Scenario],
+    'Forecast Scenarios'[Sort Order],
+    TREATAS({"amd"}, companies[company]),
+    TREATAS({2025}, 'Forecast Base Years'[Base Year]),
+    "Revenue Growth", FORMAT([Forecast Revenue Growth], "0.00%"),
+    "Operating Margin", FORMAT([Forecast Operating Margin], "0.00%"),
+    "Net Profit Margin", FORMAT([Forecast Net Profit Margin], "0.00%"),
+    "OCF Margin", FORMAT([Forecast Operating Cash Flow Margin], "0.00%"),
+    "CapEx Intensity", FORMAT([Forecast CapEx Intensity], "0.00%")
+)
+ORDER BY 'Forecast Scenarios'[Sort Order]

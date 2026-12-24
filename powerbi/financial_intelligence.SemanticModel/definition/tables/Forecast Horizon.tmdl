@@ -1,0 +1,23 @@
+table 'Forecast Horizon'
+	lineageTag: 08aea109-6800-4fad-8b92-7408811fb64e
+
+	column 'Forecast Period'
+		formatString: 0
+		lineageTag: 3ee503dc-657a-4943-95c9-105735b3e537
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Forecast Period]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Forecast Horizon' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    GENERATESERIES(0, 3, 1),
+				    "Forecast Period", [Value]
+				)
+
+	annotation PBI_Id = 98d99bceb05d43809dfd0c46232c2a6a
+

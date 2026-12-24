@@ -1,0 +1,23 @@
+table Years
+	lineageTag: e932f813-b1bc-45d1-a3f3-fb3f1374f358
+
+	column Year
+		formatString: 0
+		lineageTag: 43e3b917-d56c-479d-9522-338371b0fd45
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Years = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    GENERATESERIES(2015, 2028, 1),
+				    "Year", [Value]
+				)
+
+	annotation PBI_Id = 77ead60c49f3424d98ad11a87a7674b0
+

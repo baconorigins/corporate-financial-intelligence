@@ -1,0 +1,21 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    companies[company],
+    Years[Year],
+    TREATAS({2025}, Years[Year]),
+
+    "Revenue", [Total Revenue],
+    "Net Income", [Total Net Income],
+    "Free Cash Flow", [Total Free Cash Flow],
+    "Revenue Growth", [Revenue YoY Growth],
+    "Operating Margin", [Operating Margin],
+    "Net Margin", [Net Profit Margin],
+    "FCF Margin", [Free Cash Flow Margin],
+    "Liabilities to Assets", [Liabilities to Assets],
+    "ROA", [Return on Assets],
+    "ROE", [Return on Equity],
+    "Peer Operating Margin", [Peer Average Operating Margin],
+    "Peer Difference (pp)", [Operating Margin vs Peers (pp)],
+    "Industry Rank", [Industry Operating Margin Rank]
+)
+ORDER BY companies[company]

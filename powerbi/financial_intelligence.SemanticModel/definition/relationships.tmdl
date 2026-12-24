@@ -1,0 +1,13 @@
+relationship 1fa636c3-6575-408d-8e6b-797d6e0e57f6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: financial_kpis.fiscal_year_end
+	toColumn: LocalDateTable_f99abbfa-6976-4857-a78d-e2fdc6c59b64.Date
+
+relationship AutoDetected_f6330159-62d3-463a-b3b7-9c9095fc8a8a
+	fromColumn: financial_kpis.company
+	toColumn: companies.company
+
+relationship de678427-e898-531f-8f77-916077fe8840
+	fromColumn: financial_kpis.year_ended
+	toColumn: Years.Year
+

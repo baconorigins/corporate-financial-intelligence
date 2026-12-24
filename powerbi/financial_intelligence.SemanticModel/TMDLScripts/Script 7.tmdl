@@ -1,0 +1,21 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Forecast Revenue' =
+				VAR BaseRevenue = [Backtest Base Revenue]
+				VAR Growth = [Backtest Revenue Growth]
+				VAR Period =
+					SELECTEDVALUE('Backtest Horizon'[Forecast Period])
+				RETURN
+					IF(
+						NOT ISBLANK(BaseRevenue) &&
+						NOT ISBLANK(Growth) &&
+						NOT ISBLANK(Period),
+						BaseRevenue * POWER(1 + Growth, Period)
+					)
+			formatString: $#,##0.00
+
+		measure 'Backtest Benchmark Revenue' =
+				[Backtest Base Revenue]
+			formatString: $#,##0.00

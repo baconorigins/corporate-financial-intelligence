@@ -1,0 +1,23 @@
+table 'Backtest Horizon'
+	lineageTag: a406432c-204a-4b3a-902a-ccc0e9830195
+
+	column 'Forecast Period'
+		formatString: 0
+		lineageTag: e34311a7-138d-4b88-92bb-73b92bdad2b4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Forecast Period]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Backtest Horizon' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    GENERATESERIES(1, 3, 1),
+				    "Forecast Period", [Value]
+				)
+
+	annotation PBI_Id = abff02c68e6944c68af1f67b0dddef7b
+

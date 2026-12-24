@@ -1,0 +1,138 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Forecast Year' =
+				[Selected Forecast Base Year] + [Selected Forecast Period]
+			formatString: 0
+
+		measure 'Forecast Revenue' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				VAR Period = [Selected Forecast Period]
+				VAR Growth = [Forecast Revenue Growth]
+				VAR BaseRevenue =
+					CALCULATE(
+						[Total Revenue],
+						REMOVEFILTERS(Years),
+						Years[Year] = BaseYear
+					)
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]),
+						IF(
+							Period = 0,
+							BaseRevenue,
+							IF(
+								NOT ISBLANK(BaseRevenue) &&
+								NOT ISBLANK(Growth),
+								BaseRevenue * POWER(1 + Growth, Period)
+							)
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Operating Income' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				VAR Period = [Selected Forecast Period]
+				VAR Margin = [Forecast Operating Margin]
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]),
+						IF(
+							Period = 0,
+							CALCULATE(
+								[Total Operating Income],
+								REMOVEFILTERS(Years),
+								Years[Year] = BaseYear
+							),
+							IF(
+								NOT ISBLANK(Margin),
+								[Forecast Revenue] * Margin
+							)
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Net Income' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				VAR Period = [Selected Forecast Period]
+				VAR Margin = [Forecast Net Profit Margin]
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]),
+						IF(
+							Period = 0,
+							CALCULATE(
+								[Total Net Income],
+								REMOVEFILTERS(Years),
+								Years[Year] = BaseYear
+							),
+							IF(
+								NOT ISBLANK(Margin),
+								[Forecast Revenue] * Margin
+							)
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Operating Cash Flow' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				VAR Period = [Selected Forecast Period]
+				VAR Margin = [Forecast Operating Cash Flow Margin]
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]),
+						IF(
+							Period = 0,
+							CALCULATE(
+								[Total Operating Cash Flow],
+								REMOVEFILTERS(Years),
+								Years[Year] = BaseYear
+							),
+							IF(
+								NOT ISBLANK(Margin),
+								[Forecast Revenue] * Margin
+							)
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Capital Expenditures' =
+				VAR BaseYear = [Selected Forecast Base Year]
+				VAR Period = [Selected Forecast Period]
+				VAR Intensity = [Forecast CapEx Intensity]
+				RETURN
+					IF(
+						HASONEVALUE(companies[company]),
+						IF(
+							Period = 0,
+							CALCULATE(
+								[Total Capital Expenditures],
+								REMOVEFILTERS(Years),
+								Years[Year] = BaseYear
+							),
+							IF(
+								NOT ISBLANK(Intensity),
+								[Forecast Revenue] * Intensity
+							)
+						)
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Free Cash Flow' =
+				VAR OCF = [Forecast Operating Cash Flow]
+				VAR CapEx = [Forecast Capital Expenditures]
+				RETURN
+					IF(
+						NOT ISBLANK(OCF) &&
+						NOT ISBLANK(CapEx),
+						OCF - CapEx
+					)
+			formatString: $#,##0.00
+
+		measure 'Forecast Free Cash Flow Margin' =
+				DIVIDE(
+					[Forecast Free Cash Flow],
+					[Forecast Revenue]
+				)
+			formatString: 0.00%

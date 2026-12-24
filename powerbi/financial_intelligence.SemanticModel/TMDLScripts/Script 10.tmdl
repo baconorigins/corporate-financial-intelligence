@@ -1,0 +1,86 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Total Cases' =
+				VAR BacktestResults =
+					ADDCOLUMNS(
+						CROSSJOIN(
+							VALUES(companies[company]),
+							ALL('Backtest Base Years')
+						),
+						"ModelError", [Backtest Model MAPE],
+						"BenchmarkError", [Backtest Benchmark MAPE]
+					)
+				RETURN
+					COUNTROWS(
+						FILTER(
+							BacktestResults,
+							NOT ISBLANK([ModelError]) &&
+							NOT ISBLANK([BenchmarkError])
+						)
+					)
+			formatString: 0
+
+		measure 'Overall Model MAPE' =
+				VAR BacktestResults =
+					ADDCOLUMNS(
+						CROSSJOIN(
+							VALUES(companies[company]),
+							ALL('Backtest Base Years')
+						),
+						"ModelError", [Backtest Model MAPE],
+						"BenchmarkError", [Backtest Benchmark MAPE]
+					)
+				RETURN
+					AVERAGEX(
+						FILTER(
+							BacktestResults,
+							NOT ISBLANK([ModelError]) &&
+							NOT ISBLANK([BenchmarkError])
+						),
+						[ModelError]
+					)
+			formatString: 0.00%
+
+		measure 'Overall Benchmark MAPE' =
+				VAR BacktestResults =
+					ADDCOLUMNS(
+						CROSSJOIN(
+							VALUES(companies[company]),
+							ALL('Backtest Base Years')
+						),
+						"ModelError", [Backtest Model MAPE],
+						"BenchmarkError", [Backtest Benchmark MAPE]
+					)
+				RETURN
+					AVERAGEX(
+						FILTER(
+							BacktestResults,
+							NOT ISBLANK([ModelError]) &&
+							NOT ISBLANK([BenchmarkError])
+						),
+						[BenchmarkError]
+					)
+			formatString: 0.00%
+
+		measure 'Backtest Model Wins' =
+				VAR BacktestResults =
+					ADDCOLUMNS(
+						CROSSJOIN(
+							VALUES(companies[company]),
+							ALL('Backtest Base Years')
+						),
+						"ModelError", [Backtest Model MAPE],
+						"BenchmarkError", [Backtest Benchmark MAPE]
+					)
+				RETURN
+					COUNTROWS(
+						FILTER(
+							BacktestResults,
+							NOT ISBLANK([ModelError]) &&
+							NOT ISBLANK([BenchmarkError]) &&
+							[ModelError] < [BenchmarkError]
+						)
+					) + 0
+			formatString: 0

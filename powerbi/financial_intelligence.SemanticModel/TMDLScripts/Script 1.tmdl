@@ -1,0 +1,86 @@
+createOrReplace
+	ref table financial_kpis
+
+		measure 'Peer Average Operating Margin' =
+				VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+				RETURN
+				    IF(
+				        HASONEVALUE(Years[Year]) &&
+				        NOT ISBLANK(SelectedIndustry),
+				        CALCULATE(
+				            AVERAGE(financial_kpis[operating_margin]),
+				            REMOVEFILTERS(companies),
+				            companies[industry] = SelectedIndustry
+				        )
+				    )
+			formatString: 0.00%
+
+		measure 'Peer Average FCF Margin' =
+				VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+				RETURN
+				    IF(
+				        HASONEVALUE(Years[Year]) &&
+				        NOT ISBLANK(SelectedIndustry),
+				        CALCULATE(
+				            AVERAGE(financial_kpis[free_cash_flow_margin]),
+				            REMOVEFILTERS(companies),
+				            companies[industry] = SelectedIndustry
+				        )
+				    )
+			formatString: 0.00%
+
+		measure 'Operating Margin vs Peers (pp)' =
+				VAR CompanyMargin =
+				    AVERAGE(financial_kpis[operating_margin])
+				VAR PeerMargin = [Peer Average Operating Margin]
+				RETURN
+				    IF(
+				        HASONEVALUE(companies[company]) &&
+				        NOT ISBLANK(CompanyMargin) &&
+				        NOT ISBLANK(PeerMargin),
+				        (CompanyMargin - PeerMargin) * 100
+				    )
+			formatString: 0.00
+
+		measure 'FCF Margin vs Peers (pp)' =
+				VAR CompanyMargin =
+				    AVERAGE(financial_kpis[free_cash_flow_margin])
+				VAR PeerMargin = [Peer Average FCF Margin]
+				RETURN
+				    IF(
+				        HASONEVALUE(companies[company]) &&
+				        NOT ISBLANK(CompanyMargin) &&
+				        NOT ISBLANK(PeerMargin),
+				        (CompanyMargin - PeerMargin) * 100
+				    )
+			formatString: 0.00
+
+		measure 'Industry Operating Margin Rank' =
+				VAR SelectedIndustry = SELECTEDVALUE(companies[industry])
+				VAR CompanyMargin =
+				    AVERAGE(financial_kpis[operating_margin])
+				VAR PeerRows =
+				    CALCULATETABLE(
+				        financial_kpis,
+				        REMOVEFILTERS(companies),
+				        companies[industry] = SelectedIndustry
+				    )
+				VAR EligiblePeers =
+				    FILTER(
+				        PeerRows,
+				        NOT ISBLANK(financial_kpis[operating_margin])
+				    )
+				RETURN
+				    IF(
+				        HASONEVALUE(companies[company]) &&
+				        HASONEVALUE(Years[Year]) &&
+				        NOT ISBLANK(CompanyMargin),
+				        RANKX(
+				            EligiblePeers,
+				            financial_kpis[operating_margin],
+				            CompanyMargin,
+				            DESC,
+				            DENSE
+				        )
+				    )
+			formatString: 0

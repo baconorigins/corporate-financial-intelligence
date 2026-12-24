@@ -1,0 +1,21 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Backtest Model Win Rate' =
+				DIVIDE(
+					[Backtest Model Wins],
+					[Backtest Total Cases]
+				)
+			formatString: 0.00%
+
+		measure 'Backtest MAPE Improvement' =
+				VAR ModelMAPE = [Overall Model MAPE]
+				VAR BenchmarkMAPE = [Overall Benchmark MAPE]
+				RETURN
+					IF(
+						NOT ISBLANK(ModelMAPE) &&
+						NOT ISBLANK(BenchmarkMAPE),
+						(BenchmarkMAPE - ModelMAPE) * 100
+					)
+			formatString: 0.00

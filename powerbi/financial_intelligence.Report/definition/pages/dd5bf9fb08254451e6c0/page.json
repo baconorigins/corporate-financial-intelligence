@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "dd5bf9fb08254451e6c0",
+  "displayName": "Executive Overview",
+  "displayOption": "FitToPage",
+  "height": 1350,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F1F5F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "6c80d570065468d45564",
+      "target": "c95da161d9c6826e2c09",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ba3c64c4b8664e4266ce",
+      "target": "c95da161d9c6826e2c09",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ba3c64c4b8664e4266ce",
+      "target": "f46a4ca3604a38d75c6c",
+      "type": "NoFilter"
+    }
+  ]
+}

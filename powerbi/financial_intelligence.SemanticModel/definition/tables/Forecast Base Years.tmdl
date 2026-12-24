@@ -1,0 +1,23 @@
+table 'Forecast Base Years'
+	lineageTag: 5c3dc713-892b-49aa-894f-c506e88f6d72
+
+	column 'Base Year'
+		formatString: 0
+		lineageTag: 57737b68-06af-4e54-89e0-500cc7516c98
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Base Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Forecast Base Years' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    GENERATESERIES(2018, 2025, 1),
+				    "Base Year", [Value]
+				)
+
+	annotation PBI_Id = fac40c6f2b544cc88e149d725797b309
+

@@ -1,0 +1,73 @@
+createOrReplace
+
+	ref table financial_kpis
+
+		measure 'Forecast Revenue Growth' =
+				VAR Baseline = [Baseline Revenue Growth]
+				VAR Adjustment =
+					SELECTEDVALUE(
+						'Forecast Scenarios'[Revenue Growth Adjustment],
+						0
+					)
+				RETURN
+					IF(
+						NOT ISBLANK(Baseline),
+						Baseline + Adjustment
+					)
+			formatString: 0.00%
+
+		measure 'Forecast Operating Margin' =
+				VAR Baseline = [Baseline Operating Margin]
+				VAR Adjustment =
+					SELECTEDVALUE(
+						'Forecast Scenarios'[Operating Margin Adjustment],
+						0
+					)
+				RETURN
+					IF(
+						NOT ISBLANK(Baseline),
+						Baseline + Adjustment
+					)
+			formatString: 0.00%
+
+		measure 'Forecast Net Profit Margin' =
+				VAR Baseline = [Baseline Net Profit Margin]
+				VAR Adjustment =
+					SELECTEDVALUE(
+						'Forecast Scenarios'[Net Profit Margin Adjustment],
+						0
+					)
+				RETURN
+					IF(
+						NOT ISBLANK(Baseline),
+						Baseline + Adjustment
+					)
+			formatString: 0.00%
+
+		measure 'Forecast Operating Cash Flow Margin' =
+				VAR Baseline = [Baseline Operating Cash Flow Margin]
+				VAR Adjustment =
+					SELECTEDVALUE(
+						'Forecast Scenarios'[Operating Cash Flow Margin Adjustment],
+						0
+					)
+				RETURN
+					IF(
+						NOT ISBLANK(Baseline),
+						Baseline + Adjustment
+					)
+			formatString: 0.00%
+
+		measure 'Forecast CapEx Intensity' =
+				VAR Baseline = [Baseline CapEx Intensity]
+				VAR Adjustment =
+					SELECTEDVALUE(
+						'Forecast Scenarios'[CapEx Intensity Adjustment],
+						0
+					)
+				RETURN
+					IF(
+						NOT ISBLANK(Baseline),
+						Baseline + Adjustment
+					)
+			formatString: 0.00%
